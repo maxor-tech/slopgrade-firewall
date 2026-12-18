@@ -14,7 +14,9 @@ filter), SQL and command injection, SSRF, XSS, path traversal and secrets in cod
 
 - **Free where it matters first.** It blocks on public repos and on your first private repo. Other private repos get
   the full report and are never blocked; the [Team plan](https://www.slopgrade.ai/pricing?utm_source=github&utm_medium=readme&utm_campaign=firewall-action) blocks on 50 of them.
-- **Your code stays on your runner.** Only a structural fingerprint is sent. Print it with `--print-payload`.
+- **On a private repo, your code stays on your runner by default.** Only a structural fingerprint is sent. On a public repo
+  the deep scan also runs by default and sends the source of at most 80 files; `deep-scan: "false"` turns it off.
+  `--print-payload` prints what is sent.
 - **No secret to store.** GitHub's OIDC token proves which repo is calling.
 - **Only what the pull request adds can block it.** Existing findings are reported, never block the PR.
 
@@ -120,7 +122,7 @@ marked ✓ (the four unmarked — XXE, insecure deserialization, hardcoded secre
 ## How it works — what leaves your runner
 
 1. **Local, in your runner** — the client walks your tree and builds a **structural fingerprint**: file paths and
-   `{file, line, kind}` per finding. **Your source code, and the contents of your files, never leave the machine.**
+   `{file, line, kind}` per finding. **This step sends no source code and no file contents** (the deep scan, below, does).
    Only the fingerprint is posted. Hardcoded-secret matches emit the *location and kind* — never the value.
 2. **Server verdict** — the fingerprint is posted to `https://app.slopgrade.ai/api/ci/isolation`, which classifies
    and measures, then returns the verdict. The classification heuristics run **server-side** and are intentionally
@@ -166,7 +168,7 @@ calibrated (corpus-tuned) false-positive suppression are part of the hosted prod
 When the repo's gate is paid, the client (≥ 0.7.0) asks `https://app.slopgrade.ai/api/ci/pro-extractors` — with the
 same OIDC proof — for the **closed-source extractors** of the other ~100 detector packs, verifies the bundle
 (size-bounded, sha256-checked), and runs it **locally**, then posts ~120 fingerprints instead of 22. Nothing else
-changes: your file contents still never leave, the classification still runs server-side, and a free repo simply
+changes: this step still sends no file contents, the classification still runs server-side, and a free repo simply
 gets `402` and keeps its 22 packs. The pro output goes through a second, shape-agnostic egress boundary
 (`sanitizeProFingerprints`: numbers, booleans and short strings under identifier-like keys — every source-bearing key
 is dropped). `--print-payload` inside CI performs the same ask, so what it prints is byte-for-byte what is posted on
@@ -483,12 +485,12 @@ would rather the control not silently self-disable, `strict: "true"` fails **clo
 
 ## Free vs hosted
 
-The free tier is a real, standalone control — 10 classes, intra-function, your code never leaves (only the fingerprint above is sent) — and it **blocks for free** on
+The free tier is a real, standalone control — 10 classes, intra-function; on a private repo only the fingerprint above is sent — and it **blocks for free** on
 public repos and on your first private repo. The **hosted** [slopGrade Firewall](https://www.slopgrade.ai/firewall) adds what a local client cannot:
 
 | | Free (this repo) | Hosted |
 |---|---|---|
-| Detection classes | the 10 highest-severity (22 packs) | the full detector catalog (~120 packs) — the extra extractors stream to **your runner** at run time (client ≥ 0.7.0) ; your code still never leaves |
+| Detection classes | the 10 highest-severity (22 packs) | the full detector catalog (~120 packs) — the extra extractors stream to **your runner** at run time (client ≥ 0.7.0) ; they send no source |
 | Dataflow | intra-function | cross-function + cross-file (interprocedural taint) |
 | False-positive suppression | commodity context checks | calibrated on a large private corpus |
 | Findings shown | the 22 OSS classes : every finding ; the other classes : the **count** + **one located sample** (`file:line`, rule name withheld) | every finding, rule name + detail |

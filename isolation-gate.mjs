@@ -13,7 +13,8 @@
 // deserialization, path traversal, hardcoded secrets, broken crypto, CORS reflected-origin) across JS/TS/Python
 // plus Go/.NET. The interprocedural taint engine + the rest of the detector-class catalog + the calibrated suppression + the
 // cross-repo intelligence are the hosted product (slopgrade.ai). This client extracts locally; only the
-// structural fingerprint (no code) is posted for classification — your source never leaves the runner.
+// structural fingerprint (no code) is posted for classification. The deep scan is the exception: it sends the source of
+// at most 80 files, on by default on public repos and opt-in on paid private repos (README « Deep scan »).
 //   • PAID repos (client ≥ 0.7.0): the closed-source extractors for the rest of the catalogue are fetched from
 //     /api/ci/pro-extractors (OIDC-proved entitlement), sha256-verified, and run HERE — same zero-egress contract,
 //     a second egress boundary (sanitizeProFingerprints), fail-open to the free packs (loadProPacks below).

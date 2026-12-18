@@ -5,6 +5,12 @@ All notable changes to the open-source slopGrade Firewall client are documented 
 
 ## [Unreleased]
 
+### Fixed
+- **The listing, README and security policy say when source leaves your runner.** They said that source stays in the runner
+  by default. Since 0.13.6 that is true for private repos only: on a public repo the deep scan is on by default and sends
+  the source of at most 80 files. The listing also said that injection and secrets block; they report. Text only, no
+  behaviour change.
+
 ## [0.19.0] — 2026-11-19
 
 ### Added
