@@ -5,6 +5,8 @@ All notable changes to the open-source slopGrade Firewall client are documented 
 
 ## [Unreleased]
 
+## [0.19.1] — 2026-12-18
+
 ### Fixed
 - **The listing, README and security policy say when source leaves your runner.** They said that source stays in the runner
   by default. Since 0.13.6 that is true for private repos only: on a public repo the deep scan is on by default and sends
